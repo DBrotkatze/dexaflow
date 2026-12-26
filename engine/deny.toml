@@ -42,6 +42,10 @@ exceptions = [
     # of TLS to a Postgres source. CDLA-Permissive-2.0 is a permissive data
     # license.
     { allow = ["CDLA-Permissive-2.0"], crate = "webpki-roots" },
+    # webpki-root-certs: the same Mozilla set as certificates, the fallback
+    # trust anchors of reqwest's platform verifier on the way to BigQuery
+    # and Cloud Storage.
+    { allow = ["CDLA-Permissive-2.0"], crate = "webpki-root-certs" },
 ]
 
 [bans]
