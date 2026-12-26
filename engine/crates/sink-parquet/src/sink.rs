@@ -87,7 +87,7 @@ struct Read {
 /// The Parquet sink of one stream, rooted at a prefix of an object store.
 pub struct ParquetSink {
     store: Arc<dyn ObjectStore>,
-    layout: Layout,
+    pub(crate) layout: Layout,
     options: WriterOptions,
     observer: Arc<dyn StepObserver>,
     retention: Duration,
@@ -272,7 +272,10 @@ impl ParquetSink {
 
     /// Checks every listed file is there with its size and young enough to
     /// publish, a few at a time.
-    async fn verify(&self, files: &[dexaflow_engine_core::StagedFile]) -> Result<(), Error> {
+    pub(crate) async fn verify(
+        &self,
+        files: &[dexaflow_engine_core::StagedFile],
+    ) -> Result<(), Error> {
         futures::stream::iter(files.iter().cloned())
             .map(|f| async move { self.verify_one(&f).await })
             .buffer_unordered(VERIFY_CONCURRENCY)
@@ -494,7 +497,7 @@ impl ParquetSink {
         self.delete_all(doomed).await
     }
 
-    async fn delete_all(&self, paths: Vec<Path>) -> Result<u64, Error> {
+    pub(crate) async fn delete_all(&self, paths: Vec<Path>) -> Result<u64, Error> {
         let n = paths.len() as u64;
         let locations = futures::stream::iter(paths.into_iter().map(Ok)).boxed();
         self.store
@@ -508,7 +511,7 @@ impl ParquetSink {
         Ok(n)
     }
 
-    async fn list_under(&self, rel: &str) -> Result<Vec<Path>, Error> {
+    pub(crate) async fn list_under(&self, rel: &str) -> Result<Vec<Path>, Error> {
         let dir = self.layout.abs(rel)?;
         self.store
             .list(Some(&dir))
