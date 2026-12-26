@@ -10,6 +10,7 @@
 
 use std::io::Write;
 
+pub mod fanout;
 pub mod stream;
 
 /// The version this binary reports.
